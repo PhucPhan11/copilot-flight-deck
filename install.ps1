@@ -6,7 +6,7 @@ Installs the harness skills and agents for the current user.
 Copies everything in skills/ and agents/ to the Claude Code user folder, so it
 works in every project. Other files in that folder are left alone. If an
 installed file differs from this repository, nothing is copied unless -Force
-is given.
+is given. Differences in line endings are ignored.
 
 .EXAMPLE
 ./install.ps1 -WhatIf
@@ -27,8 +27,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Git may check files out with CRLF or LF, so line endings are ignored.
+# Latin-1 maps every byte to one character, so no other difference is lost.
 function Get-FileContentKey([string]$Path) {
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes($Path))
+    $latin1 = [Text.Encoding]::GetEncoding(28591)
+    $latin1.GetString([IO.File]::ReadAllBytes($Path)).Replace("`r`n", "`n")
 }
 
 if (-not $Destination) {
